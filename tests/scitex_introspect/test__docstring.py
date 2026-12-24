@@ -4,6 +4,8 @@
 
 """Tests for scitex_introspect._docstring module."""
 
+import pytest
+
 from scitex_introspect import get_docstring
 
 
@@ -114,3 +116,58 @@ class TestGetDocstring:
         result = get_docstring(invalid_target)
         # Assert
         assert "error" in result
+
+
+NUMPY_STYLE = """Sum of the
+prices.
+
+A longer text.
+
+With two paragraphs.
+
+Parameters
+----------
+items : list
+    What is sold.
+
+Returns
+-------
+float
+    The sum.
+
+Raises
+------
+ValueError
+    Without items.
+"""
+
+
+@pytest.mark.parametrize(
+    "section, expected",
+    [
+        ("summary", "Sum of the prices."),
+        ("description", "A longer text.\n\nWith two paragraphs."),
+        ("parameters", "items : list\n    What is sold."),
+        ("returns", "float\n    The sum."),
+        ("raises", "ValueError\n    Without items."),
+        ("examples", ""),
+    ],
+)
+def test_section_of_a_numpy_docstring_is_found(section, expected):
+    # Arrange
+    from scitex_introspect._docstring import _parse_docstring
+
+    # Act
+    sections = _parse_docstring(NUMPY_STYLE)
+    # Assert
+    assert sections[section] == expected
+
+
+def test_section_may_follow_the_summary_without_an_empty_line():
+    # Arrange
+    from scitex_introspect._docstring import _parse_docstring
+
+    # Act
+    sections = _parse_docstring("Short.\nReturns\n-------\nint")
+    # Assert
+    assert (sections["summary"], sections["returns"]) == ("Short.", "int")

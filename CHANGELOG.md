@@ -7,6 +7,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Fix `get_docstring(..., format="parsed")`: the sections of a NumPy docstring (parameters,
+  returns, ...) were always empty and their text stood in the description.
+- Write the skill pages "Quick Start" and "Python API", which were empty templates. `SKILL.md`
+  and the README name only functions that exist, and pass dotted paths, not objects. A test runs
+  every example.
+
 ## [0.1.8] - 2026-10-02
 
 - Route introspection errors through scitex-logging while keeping requested API trees on stdout.
