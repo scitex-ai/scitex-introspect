@@ -31,30 +31,29 @@
 ```python
 import scitex_introspect as ix
 
-ix.q(my_func)        # Signature with type hints (like `my_func?`)
-ix.qq(my_func)       # Full source code (like `my_func??`)
-ix.dir(my_pkg)       # List attributes/methods
+ix.q("json.dumps")     # Signature with type hints (like `json.dumps?`)
+ix.qq("json.dumps")    # Full source code (like `json.dumps??`)
+ix.dir("json")         # List attributes/methods
 ```
 
 ## Demo
 
 ```mermaid
 flowchart LR
-    A["scitex_introspect.q(obj)"] --> B[".signature + type hints"]
-    A2["scitex_introspect.qq(obj)"] --> C[".source"]
-    A3["scitex_introspect.dir(pkg)"] --> D[".members + .list_api"]
-    A4["scitex_introspect.resolve('a.b.c')"] --> E["dotted-path lookup"]
+    A["scitex_introspect.q(path)"] --> B[".signature + type hints"]
+    A2["scitex_introspect.qq(path)"] --> C[".source"]
+    A3["scitex_introspect.dir(path)"] --> D[".members + .list_api"]
+    A4["scitex_introspect.resolve_object('a.b.c')"] --> E["dotted-path lookup"]
     B & C & D & E --> F["agent / REPL output"]
 ```
 
 <p align="center"><sub><b>Figure 1.</b> Entrypoints fan out to signature, source, member, and resolver helpers.</sub></p>
 
 ```python
->>> import scitex_introspect as ix, json
->>> ix.q(json.loads)
-json.loads(s, *, cls=None, object_hook=None, ...)
->>> ix.dir(json)[:3]
-['JSONDecodeError', 'JSONDecoder', 'JSONEncoder']
+import scitex_introspect as ix
+
+print(ix.q("json.loads")["signature"])      # loads(s, *, cls = None, ...
+print(ix.get_exports("json")["exports"])    # ['dump', 'dumps', 'load', ...
 ```
 
 ## Installation
@@ -72,7 +71,7 @@ Requires Python ≥ 3.9.
 
 | Extra | Pulls in |
 |---|---|
-| `mcp` | stdio MCP server for AI agents (`mcp>=1.0.0`) |
+| `mcp` | the `mcp` package, for a server that uses our handlers |
 | `dev` | tests + lint + dev helpers (`pytest`, `ruff`, `scitex-dev`, …) |
 | `docs` | Sphinx docs build (`sphinx`, `myst-parser`, …) |
 
@@ -91,10 +90,10 @@ scitex_introspect/
 ├── _imports.py           ← static import-graph extraction
 ├── _call_graph.py        ← AST-based caller / callee analysis
 ├── _class_hierarchy.py   ← MRO + base-class walk
-├── _examples.py          ← scrape doctest / examples blocks
+├── _examples.py          ← uses of a name in tests/ and examples/
 ├── _resolve.py           ← dotted-path → object resolver
 ├── _type_hints.py        ← typing.get_type_hints helpers
-├── _mcp/                 ← MCP server tools
+├── _mcp/                 ← handlers for an MCP server
 └── _skills/              ← agent-facing skill pages
 ```
 
@@ -124,24 +123,24 @@ deps are just `pandas` and `scitex-logging`.
 ```python
 import scitex_introspect as ix
 
-# IPython-style shortcuts
-ix.q(my_func)        # Signature with type hints
-ix.qq(my_func)       # Full source code
-ix.dir(my_pkg)       # List attributes/methods
-ix.list_api(my_pkg)  # Recursive module API tree
+# IPython-style shortcuts; the target is a dotted path
+ix.q("json.dumps")          # Signature with type hints
+ix.qq("json.dumps")         # Full source code
+ix.dir("json")              # List attributes/methods
+ix.list_api("json")         # Recursive module API tree (DataFrame)
 
 # Detailed inspection
-ix.signature(my_func)
-ix.docstring(my_func)
-ix.source(my_func)
-ix.members(my_pkg)
+ix.get_docstring("json.dumps")
+ix.get_exports("json")
+ix.find_examples("json.dumps", search_paths=["."])
+ix.get_class_hierarchy("json.JSONDecoder")
+ix.get_type_hints_detailed("scitex_introspect.q")
 
 # Static analysis
-ix.imports(file_path)
-ix.call_graph(my_func)
-ix.class_hierarchy(MyClass)
-ix.examples(my_func)
-ix.resolve("scitex.io.save")
+ix.get_imports("json.decoder")
+ix.get_dependencies("json.decoder")
+ix.get_call_graph("json.decoder")
+obj, error = ix.resolve_object("json.dumps")
 ```
 
 </details>
@@ -152,8 +151,8 @@ ix.resolve("scitex.io.save")
 <br>
 
 Install with `pip install "scitex-introspect[mcp]"` and the package
-exposes async handlers for IPython-style introspection over MCP — agents
-can ask "what's the signature of X?" or "show me the source of Y" without
+has async handlers (`scitex_introspect._mcp`) for an MCP server; it starts
+no server itself. Agents can ask "what's the signature of X?" or "show me the source of Y" without
 running Python themselves.
 
 </details>

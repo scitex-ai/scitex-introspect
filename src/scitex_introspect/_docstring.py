@@ -7,14 +7,13 @@
 from __future__ import annotations
 
 import inspect
-import re
 from typing import Literal
 
 from ._resolve import get_type_info, resolve_object
 
 
 def _parse_docstring(docstring: str) -> dict:
-    """Parse numpy/google style docstring into sections."""
+    """Parse a docstring in NumPy style into sections."""
     sections = {
         "summary": "",
         "description": "",
@@ -27,51 +26,46 @@ def _parse_docstring(docstring: str) -> dict:
     if not docstring:
         return sections
 
-    section_patterns = [
-        (r"Parameters?\s*\n[-=]+", "parameters"),
-        (r"Returns?\s*\n[-=]+", "returns"),
-        (r"Examples?\s*\n[-=]+", "examples"),
-        (r"Notes?\s*\n[-=]+", "notes"),
-        (r"Raises?\s*\n[-=]+", "raises"),
-        (r"See Also\s*\n[-=]+", "see_also"),
-    ]
-
+    section_names = {
+        "parameter": "parameters",
+        "return": "returns",
+        "example": "examples",
+        "note": "notes",
+        "raise": "raises",
+        "see also": "see_also",
+    }
     lines = docstring.split("\n")
 
-    i = 0
-    summary_lines = []
-    while i < len(lines):
-        line = lines[i].strip()
-        if not line:
-            if summary_lines:
-                break
-        elif any(re.match(p, line, re.IGNORECASE) for p, _ in section_patterns):
-            break
+    def section_at(index: int) -> str | None:
+        """The section whose title is on this line, underlined on the next one."""
+        underline = lines[index + 1].strip() if index + 1 < len(lines) else ""
+        if len(underline) < 3 or underline.strip("-="):
+            return None
+        title = lines[index].strip().lower()
+        singular = title[:-1] if title.endswith("s") else title
+        return section_names.get(singular)
+
+    current = "summary"
+    content: dict[str, list[str]] = {current: []}
+    index = 0
+    while index < len(lines):
+        section = section_at(index)
+        if section:
+            current = section
+            content.setdefault(current, [])
+            index += 2
+            continue
+        if current == "summary" and not lines[index].strip():
+            if content["summary"]:
+                current = "description"
+                content[current] = []
         else:
-            summary_lines.append(line)
-        i += 1
+            content[current].append(lines[index])
+        index += 1
 
-    sections["summary"] = " ".join(summary_lines)
-
-    current_section = "description"
-    current_content = []
-
-    for line in lines[i:]:
-        matched = False
-        for pattern, section_name in section_patterns:
-            if re.match(pattern, line, re.IGNORECASE):
-                if current_content:
-                    sections[current_section] = "\n".join(current_content).strip()
-                current_section = section_name
-                current_content = []
-                matched = True
-                break
-
-        if not matched:
-            current_content.append(line)
-
-    if current_content:
-        sections[current_section] = "\n".join(current_content).strip()
+    for name, section_lines in content.items():
+        separator = " " if name == "summary" else "\n"
+        sections[name] = separator.join(section_lines).strip()
 
     return sections
 
@@ -89,7 +83,7 @@ def get_docstring(
         Dotted path to the object
     format : str
         'raw' - Return full docstring as-is
-        'parsed' - Parse numpy/google style into sections
+        'parsed' - Parse NumPy style into sections
         'summary' - Return only first line/paragraph
 
     Returns

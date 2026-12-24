@@ -1,10 +1,10 @@
 ---
 name: scitex-introspect
-description: IPython-style introspection for any Python package. `q(obj)` mirrors IPython's `obj?` (signature + type hints + docstring summary). `qq(obj)` mirrors `obj??` (full source). `dir(obj)` lists attributes/methods with smart filtering. `list_api(module)` walks the module tree and returns the recursive public API as a structured tree. `get_docstring(obj)`, `get_exports(module)` (returns `__all__` contents), `find_examples(module)` (scans tests/ and examples/ for usage). Advanced: `get_class_hierarchy(cls)` (MRO + subclasses), `get_call_graph`, `get_dependencies`, `get_imports`, `get_signature`, `get_type_hints`. Drop-in replacement for opening a REPL, importing the target, and running `inspect.getsource(...)` by hand. Use whenever an agent needs to understand an unknown package's public surface, find usage examples without grepping, or inspect a class hierarchy without spelunking source files.
+description: IPython-style introspection for any Python package, by dotted path. `q("json.dumps")` mirrors `json.dumps?` (signature with type hints). `qq(path)` mirrors `??` (full source). `dir(path)` lists members with kind and summary. `list_api(module)` walks the module tree and returns the public API as a DataFrame. `get_docstring(path)`, `get_exports(path)` (`__all__`), `find_examples(path)` (uses in tests/ and examples/). Advanced: `get_class_hierarchy`, `get_mro`, `get_type_hints_detailed`, `get_class_annotations`, `get_imports`, `get_dependencies`, `get_call_graph`, `get_function_calls`. Use whenever an agent needs to understand an unknown package's public surface, find usage examples without grepping, or inspect a class hierarchy without reading the source files.
 primary_interface: python
 interfaces:
   python: 3
-  cli: 1
+  cli: 0
   mcp: 1
   skills: 2
   hook: 0
@@ -13,40 +13,44 @@ canonical-location: scitex-introspect/src/scitex_introspect/_skills/scitex-intro
 tags: [scitex-introspect, scitex-package, introspection, api-discovery, ipython]
 ---
 
-> **Interfaces:** Python ⭐⭐⭐ (primary) · CLI ⭐ · MCP ⭐ · Skills ⭐⭐ · Hook — · HTTP —
+> **Interfaces:** Python ⭐⭐⭐ (primary) · CLI — · MCP ⭐ · Skills ⭐⭐ · Hook — · HTTP —
 
 # scitex-introspect
 
-IPython-like introspection for any Python package, programmatic.
+IPython-like introspection for any Python package, programmatic. The functions
+take a dotted path as text, not the object, and return a dict with `success`.
 
 ## Quick reference
 
 ```python
 import scitex_introspect as ix
 
-ix.q(some_func)              # like `some_func?` — signature + docstring
-ix.qq(some_func)             # like `some_func??` — full source
-ix.dir(some_module)          # smart-filtered dir()
-ix.list_api(some_module)     # recursive API tree (dict)
+ix.q("json.dumps")               # like `json.dumps?`: signature, parameters
+ix.qq("json.dumps")              # like `json.dumps??`: source, file, line
+ix.dir("json")                   # members with kind and summary
+ix.list_api("json")              # the public API as a DataFrame
 ```
 
-## Discoverability
+## Documentation and examples
 
 ```python
-ix.get_docstring(obj)        # parsed docstring (sections)
-ix.get_exports(module)       # __all__ contents
-ix.find_examples(module)     # usage from tests/ and examples/
+import scitex_introspect as ix
+
+ix.get_docstring("json.dumps")   # format="parsed" gives sections
+ix.get_exports("json")           # the names in __all__
+ix.find_examples("json.dumps", search_paths=["."])   # default: tests/, examples/
 ```
 
-## Class introspection
+## Classes, imports, calls
 
 ```python
-ix.get_class_hierarchy(cls)  # MRO + known subclasses
-ix.get_call_graph(func)      # function call graph (best-effort)
-ix.get_dependencies(module)  # imported names per submodule
-ix.get_imports(file_path)    # raw import list
-ix.get_signature(callable)   # rich signature with defaults / annotations
-ix.get_type_hints(func)      # PEP-563-resolved hints
+import scitex_introspect as ix
+
+ix.get_class_hierarchy("json.JSONDecoder")          # MRO and known subclasses
+ix.get_type_hints_detailed("scitex_introspect.q")   # resolved type hints
+ix.get_imports("json.decoder")                      # stdlib / third_party / local
+ix.get_dependencies("json.decoder")                 # imported modules
+ix.get_call_graph("json.decoder")                   # which function calls which
 ```
 
 ## When to use
@@ -58,8 +62,7 @@ ix.get_type_hints(func)      # PEP-563-resolved hints
 
 ## See also
 
-- `scitex-dev` — the higher-level `ecosystem` CLI uses scitex-introspect
-  for its `list-python-apis` subcommand
+- `scitex-dev` — developer tools and audits for SciTeX packages
 
 ## Sub-skills
 
