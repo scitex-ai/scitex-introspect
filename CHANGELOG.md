@@ -12,6 +12,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Write the skill pages "Quick Start" and "Python API", which were empty templates. `SKILL.md`
   and the README name only functions that exist, and pass dotted paths, not objects. A test runs
   every example.
+- `pyproject.toml`: the linter's table holds only the linter's settings. A stray list of
+  requirements stood in it; the real one is in the `dev` extra.
 
 ## [0.1.8] - 2026-10-02
 
