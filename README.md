@@ -28,6 +28,30 @@
 
 ## Quick Start
 
+### Try it first
+
+Look up the call signature of Python’s built-in square-root function.
+
+```bash
+pip install scitex-introspect
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from scitex_introspect import q
+
+print(q("math.sqrt")["signature"])
+```
+
+It prints:
+
+```text
+sqrt(x)
+```
+
+Tested with 0.1.8.
+
 ```python
 import scitex_introspect as ix
 
