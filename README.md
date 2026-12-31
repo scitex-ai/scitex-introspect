@@ -28,6 +28,14 @@
 
 ## Quick Start
 
+Install with `pip install scitex-introspect`, then run this example to print `sqrt(x)`.
+
+```python
+from scitex_introspect import q
+
+print(q("math.sqrt")["signature"])
+```
+
 ```python
 import scitex_introspect as ix
 
