@@ -171,3 +171,13 @@ def test_section_may_follow_the_summary_without_an_empty_line():
     sections = _parse_docstring("Short.\nReturns\n-------\nint")
     # Assert
     assert (sections["summary"], sections["returns"]) == ("Short.", "int")
+
+
+def test_multiline_summary_discards_padding_between_lines():
+    # Arrange
+    from scitex_introspect._docstring import _parse_docstring
+
+    # Act
+    sections = _parse_docstring("Sum of the  \nprices.")
+    # Assert
+    assert sections["summary"] == "Sum of the prices."

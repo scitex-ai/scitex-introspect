@@ -20,13 +20,21 @@
 </p>
 <p align="center">
   <a href="https://github.com/scitex-ai/scitex-introspect/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-introspect/ci.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-introspect"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-introspect/develop?label=cov" alt="cov"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-introspect"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-introspect/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
 ---
 
 ## Quick Start
+
+Install with `pip install scitex-introspect`, then run this example to print `sqrt(x)`.
+
+```python
+from scitex_introspect import q
+
+print(q("math.sqrt")["signature"])
+```
 
 ```python
 import scitex_introspect as ix
