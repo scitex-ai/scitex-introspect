@@ -4,12 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-introspect"
-version = "0.1.8"
+version = "0.1.9"
 description = "IPython-style introspection (signatures, docstrings, members, source, call graphs, class hierarchy) for any Python package — standalone module from the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.9"
-authors = [{name = "Yusuke Watanabe", email = "ywatanabe@scitex.ai"}]
 keywords = ["scitex", "introspect", "signature", "docstring", "ipython", "members"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -46,8 +45,8 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ywatanabe1989/scitex-introspect"
-Repository = "https://github.com/ywatanabe1989/scitex-introspect"
+Homepage = "https://github.com/scitex-ai/scitex-introspect"
+Repository = "https://github.com/scitex-ai/scitex-introspect"
 Documentation = "https://scitex-introspect.readthedocs.io"
 
 [tool.setuptools.packages.find]
@@ -82,7 +81,3 @@ ignore = ["E501"]
 
 [tool.scitex-linter]
 library_dirs = ["src", "tests", "examples", "apps", "config", "docs"]
-
-dependencies = [
-    "scitex-dev>=0.17.8",
-]

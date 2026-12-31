@@ -11,4 +11,4 @@ tags: [scitex-introspect-installation]
 pip install scitex-introspect
 ```
 
-System requirements: Python ≥ 3.11.
+System requirements: Python ≥ 3.9.

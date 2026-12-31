@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2025-01-27
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/introspect/_list_api.py
 
 """Module API listing utilities."""
 
