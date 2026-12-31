@@ -20,7 +20,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/scitex-ai/scitex-introspect/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-introspect/ci.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-introspect"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-introspect/develop?label=cov" alt="cov"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-introspect"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-introspect/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2025-01-20
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/introspect/_resolve.py
 
 """Object resolution and type information utilities."""
 

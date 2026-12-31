@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Timestamp: 2025-01-20
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/introspect/_docstring.py
 
 """Docstring extraction and parsing utilities."""
 
@@ -64,8 +63,10 @@ def _parse_docstring(docstring: str) -> dict:
         index += 1
 
     for name, section_lines in content.items():
-        separator = " " if name == "summary" else "\n"
-        sections[name] = separator.join(section_lines).strip()
+        if name == "summary":
+            sections[name] = " ".join(line.strip() for line in section_lines)
+        else:
+            sections[name] = "\n".join(section_lines).strip()
 
     return sections
 
